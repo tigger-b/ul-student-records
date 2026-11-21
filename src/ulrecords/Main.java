@@ -1,70 +1,131 @@
 
 package ulrecords;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Scanner;
 
 public class Main {
 
     public static void main(String[] args) {
 
+        StudentCsvRepository repository =
+            new StudentCsvRepository(Path.of("data", "students.csv"));
+
+        StudentManager studentManager;
+
+        try {
+            studentManager = new StudentManager(repository);
+        } catch (IOException e) {
+            System.out.println("Could not load students: " + e.getMessage());
+        return;
+        }
+
         Scanner scanner = new Scanner(System.in);
-        int choice = -1;
 
-        System.out.println("UL Student Records System");
+        while (true) {
 
-        while (choice != 0) {
-            System.out.println("\n--- Main Menu ---");
+            System.out.println("\n--- UL Student Records ---");
             System.out.println("1. View students");
             System.out.println("2. Add student");
-            System.out.println("3. View programmes");
-            System.out.println("4. Add programme");
-            System.out.println("5. View modules");
-            System.out.println("6. Add modules");
             System.out.println("0. Exit");
             System.out.print("Choice: ");
 
-            if (!scanner.hasNextInt()) {
-                System.out.println("Please enter a number.");
-                scanner.nextLine();
-                continue;
-            }
-
-            choice = scanner.nextInt();
+            String choice = scanner.nextLine().trim();
 
             switch (choice) {
-                case 1:
-                    System.out.println("View students selected");
+
+                case "1":
+                     System.out.println("\n--- Student Records ---");
+
+                    for (Student student : studentManager.getStudents()) {
+                        student.printDetails();
+                    }
+
                     break;
 
-                case 2:
-                    System.out.println("Add student selected");
-                    break;
-
-                case 3:
-                    System.out.println("View programmes selected");
-                    break;
-
-                case 4:
-                    System.out.println("Add programme");
-                    break;
                 
-                case 5:
-                    System.out.println("View modules");
-                    break;
-                
-                case 6:
-                    System.out.println("Add modules");
-                    break;
+            case "2": {
 
-                case 0:
-                    System.out.println("Adios amigooooo");
+                System.out.println("\n--- Add Student ---");
+
+                // Suggest an ID
+                String suggestedId;
+
+                try {
+                    suggestedId = studentManager.suggestStudentId();
+                } catch (IllegalStateException e) {
+                    System.out.println(e.getMessage());
                     break;
+                }
+
+                System.out.println("Suggested Student ID: " + suggestedId);
+                System.out.print("Press Enter or 1 to accept, or enter another ID: ");
+
+                String input = scanner.nextLine().trim();
+
+                String id;
+
+                if (input.isEmpty() || input.equals("1")) {
+                    id = suggestedId;
+                } else {
+                    id = input;
+                }
+
+                // Check ID format
+                if (!studentManager.isValidStudentId(id)) {
+                    System.out.println("Invalid ID. Must contain exactly 8 digits.");
+                    break;
+                }
+
+                // Check for duplicate ID
+                if (studentManager.findStudent(id) != null) {
+                    System.out.println("Student ID already exists.");
+                    break;
+                }
+
+                // Get student details
+                System.out.print("First name: ");
+                String first = scanner.nextLine().trim();
+
+                System.out.print("Last name: ");
+                String last = scanner.nextLine().trim();
+
+                if (first.isBlank() || last.isBlank()) {
+                    System.out.println("First and last names are required.");
+                    break;
+                }
+
+                // Generate email automatically
+                String email = studentManager.generateStudentEmail(id);
+
+                System.out.println("\nStudent ID: " + id);
+                System.out.println("Student Email: " + email);
+
+                // Create student and save
+                Student newStudent = new Student(id, first, last, email);
+
+                try {
+                    if (studentManager.addStudent(newStudent)) {
+                        System.out.println("Student saved successfully.");
+                    } else {
+                        System.out.println("Student ID already exists.");
+                    }
+                } catch (IOException e) {
+                    System.out.println("Could not save student: " + e.getMessage());
+                }
+
+                break;
+            }
+
+
+                case "0":
+                    System.out.println("Goodbye");
+                    return;
 
                 default:
-                    System.out.println("Invalid choice");
+                    System.out.println("Invalid choice.");
             }
         }
-
-        scanner.close();
     }
 }
