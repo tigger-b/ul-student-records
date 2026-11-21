@@ -29,3 +29,6 @@ bin/
 *.iml
 .vscode/
 .DS_Store
+package.bluej
+bluej.pkg
+bluej.pkh
