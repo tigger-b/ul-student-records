@@ -4,6 +4,9 @@ package ulrecords;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Scanner;
+import ulrecords.manager.StudentManager;
+import ulrecords.model.Student;
+import ulrecords.repository.StudentCsvRepository;
 
 public class Main {
 

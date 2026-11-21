@@ -1,5 +1,5 @@
 
-package ulrecords;
+package ulrecords.model;
 
 public class Student {
 

@@ -1,9 +1,11 @@
 
-package ulrecords;
+package ulrecords.manager;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import ulrecords.model.Student;
+import ulrecords.repository.StudentCsvRepository;
 
 public class StudentManager {
 
@@ -30,11 +32,6 @@ public class StudentManager {
         }
 
         return null;
-    }
-
-
-    public String generateStudentEmail(String studentId) {
-        return studentId + "@studentmail.ul.ie";
     }
 
 
@@ -70,30 +67,26 @@ public class StudentManager {
     // Generate the next available student ID
     public String suggestStudentId() {
 
-        String year = "26"; //// Need to add a config file to get the current year and use that instead of hardcoding it
-        int highestId = 0;
+        String year = "26";
+        int nextNumber = 1;
 
-        for (Student student : students) {
+        while (nextNumber <= 999999) {
 
-            String id = student.getStudentId();
+            // Generate candidate ID
+            String suggestedId = year + String.format("%06d", nextNumber);
 
-            // Only check student IDs from 2026
-            if (id.matches(year + "\\d{6}")) {
-
-                int number = Integer.parseInt(id.substring(2));
-
-                if (number > highestId) {
-                    highestId = number;
-                }
+            // Check whether the ID already exists
+            if (findStudent(suggestedId) == null) {
+                return suggestedId;
             }
+
+            // Try the next number
+            nextNumber++;
         }
 
-        if (highestId >= 999999) {
-            throw new IllegalStateException("No student IDs remaining for " + year);
-        }
-
-        return year + String.format("%06d", highestId + 1);
+        throw new IllegalStateException("No student IDs remaining for " + year);
     }
+
 
     // Check student ID format (8 numeric digits)
     public boolean isValidStudentId(String id) {
