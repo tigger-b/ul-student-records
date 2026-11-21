@@ -1,4 +1,6 @@
 package ulrecords.service;
+
+import java.util.ArrayList;
 import java.util.List;
 import ulrecords.model.ModuleResult;
 
@@ -35,6 +37,27 @@ public class QcaCalculator {
         }
         
         return totalPoints / totalCredits;
+    }
+    
+    /**
+     * Calculates the QCA for a single semester. 
+     * 
+     * @param results all of a student's module results 
+     * @param semester the semester to calcualte 
+     * @return the QCA for that semester
+     */
+    public double calculateSemesterQca(List<ModuleResult> results, String semester)
+    {
+        List<ModuleResult> semesterResults = new ArrayList<>();
+        
+        for (ModuleResults result: resulst) {
+            if (result.getSemester().equals(semester))
+            {
+                semesterResults.add(results);
+            }
+        }
+        
+        return calcualteQcz(semesterResults);
     }
        
 }
