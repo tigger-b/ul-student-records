@@ -22,28 +22,27 @@ public enum Grade
     /**
      * Creates a grade with its quality point value.
      * 
-     * @param qualityPoints the QCV for this grade.
+     * @param qualityPoints the QPV for this grade.
      */
     Grade(double qualityPoints) {
         this.qualityPoints = qualityPoints;
     }
     
     /**
-     * Gets the qulity point value for this grade 
+     * Gets the quality point value for this grade 
      * 
-     * @return the QVPV
+     * @return the QPV
      */
     public double getQualityPoints() {
         return qualityPoints;
     }
     
     /**
-     * Cheks whether the grade ears credit. 
-     * Every grade earns credit excpet F and NG
+     * Checks whether the grade earns credit. 
+     * Every grade earns credit except F and NG
      * 
-     * @return true if the grade earns crecdit 
+     * @return true if the grade earns credit 
      */
-    
     public boolean earnsCredit() {
         return this != F && this != NG;
     }
