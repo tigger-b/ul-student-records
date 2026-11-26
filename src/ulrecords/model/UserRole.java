@@ -1,5 +1,6 @@
 package ulrecords.model;
 
-public class UserRole {
-    
+/** Types of user in the student records system. */
+public enum UserRole {
+    ADMIN, STUDENT, FACULTY, EXAM_BOARD
 }

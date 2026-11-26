@@ -32,3 +32,6 @@ bin/
 package.bluej
 bluej.pkg
 bluej.pkh
+
+# Local accounts file contains plain-text demo passwords. Do not commit it.
+data/accounts.csv
