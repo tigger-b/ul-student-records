@@ -48,11 +48,11 @@ public class ProgressionService {
             }
         }
     
-        if (qca <MIN_QCA) {
+        if (qca < MIN_QCA) {
             return ProgressionStatus.REPEAT_YEAR;
         }
     
-        if(hasFail) {
+        if (hasFail) {
             return ProgressionStatus.REPEAT_MODULES;
         }
     
