@@ -58,8 +58,10 @@ public class ExamBoardService {
      *
      * @param students the students to review
      * @param allResults every result in the system
+     * @param rule the progression rule for these students' programme
      */
-    public void holdExamBoard(List<Student> students, List<ModuleResult> allResults) {
+    public void holdExamBoard(List<Student> students, List<ModuleResult> allResults, 
+        ProgressionRule rule) {
         System.out.println("===== Exam Board =====");
         int notProgressing = 0;
 
@@ -72,8 +74,7 @@ public class ExamBoardService {
             }
 
             double qca = qcaCalculator.calculateQca(studentResults);
-            ProgressionStatus status = progressionService.checkProgression(studentResults);
-
+            ProgressionStatus status = progressionService.checkProgression(studentResults, rule);
             System.out.printf("%s | %s | QCA %.2f | %s%n",
                     student.getStudentId(), student.getFullName(),
                     qca, status.getDescription());

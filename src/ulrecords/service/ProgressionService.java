@@ -7,55 +7,44 @@ import ulrecords.model.ProgressionStatus;
 /**
  * Decides whether a student meets the minimum academic standards to
  * progress, based on their QCA and whether they failed any modules.
- *
- * Assumptions (based on UL Handbook of Academic Regulations 2026/27, AR 1.5.3):
- * a QCA below 2.00 means repeat the year; a QCA of 2.00 or more with any
- * F or NG grades means repeat those modules; otherwise the student progresses.
+ * The final decision is made by a ProgressionRule, so different
+ * programme types can use different minimum QCAs.
  *
  * @author Tadhg Bryant
- * @version 23 Nov 2026
+ * @version 28 Nov 2026
  */
-
-
 public class ProgressionService {
-    /** The minimum QCA needed to progress. */
-    private static final double MIN_QCA = 2.0;
-    
-    private QcaCalculator qcaCalculator; 
+
+    /** The calculator used to work out the student's QCA. */
+    private QcaCalculator qcaCalculator;
+
     /**
-     * Creates a ProgressionService that uses the QCA calculator 
-     * 
-     * @param qcaCalcultor the calcualator used to work out a QCA
+     * Creates a ProgressionService that uses the given QCA calculator.
+     *
+     * @param qcaCalculator the calculator used to work out QCAs
      */
     public ProgressionService(QcaCalculator qcaCalculator) {
         this.qcaCalculator = qcaCalculator;
     }
-    
+
     /**
-     * Works out a student's progression decision 
-     * 
-     * @param result the student's module result 
-     * @return the progression decision 
+     * Works out a student's progression decision using the given rule.
+     *
+     * @param results the student's module results
+     * @param rule the progression rule for the student's programme
+     * @return the progression decision
      */
-    public ProgressionStatus checkProgression(List<ModuleResult> results) {
+    public ProgressionStatus checkProgression(List<ModuleResult> results,
+                                              ProgressionRule rule) {
         double qca = qcaCalculator.calculateQca(results);
-    
-    
+
         boolean hasFail = false;
         for (ModuleResult result : results) {
             if (!result.getGrade().earnsCredit()) {
                 hasFail = true;
             }
         }
-    
-        if (qca < MIN_QCA) {
-            return ProgressionStatus.REPEAT_YEAR;
-        }
-    
-        if (hasFail) {
-            return ProgressionStatus.REPEAT_MODULES;
-        }
-    
-        return ProgressionStatus.PROGRESS;
+
+        return rule.decide(qca, hasFail);
     }
 }
