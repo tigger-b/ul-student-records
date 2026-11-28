@@ -1,0 +1,45 @@
+warning: in the working copy of 'data/students.csv', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/Main.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/cli/ConsoleApp.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/manager/ModuleManager.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/manager/ProgrammeManager.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/manager/RegistrationManager.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/manager/ResultManager.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/manager/StudentManager.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/model/CourseModule.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/model/Grade.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/model/ModuleResult.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/model/Programme.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/model/ProgressionStatus.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/model/Registration.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/model/Student.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/model/UserAccount.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/model/UserRole.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/repository/ModuleCsvRepository.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/repository/ProgrammeCsvRepository.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/repository/RegistrationCsvRepository.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/repository/ResultCsvRepository.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/repository/StudentCsvRepository.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/repository/UserAccountCsvRepository.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/service/AuthenticationService.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/service/ExamBoardService.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/service/ProgressionService.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/service/QcaCalculator.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ulrecords/service/TranscriptService.java', LF will be replaced by CRLF the next time Git touches it
+ src/ulrecords/Main.java                            |  35 [32m++[m[31m-[m
+ src/ulrecords/cli/ConsoleApp.java                  | 235 [32m++++++++++++++++++++[m[31m-[m
+ src/ulrecords/manager/ModuleManager.java           |  50 [32m++++[m[31m-[m
+ src/ulrecords/manager/ProgrammeManager.java        |  50 [32m++++[m[31m-[m
+ src/ulrecords/manager/StudentManager.java          |  75 [32m+++++[m[31m--[m
+ src/ulrecords/model/CourseModule.java              |  30 [32m++[m[31m-[m
+ src/ulrecords/model/Programme.java                 |  41 [32m+++[m[31m-[m
+ src/ulrecords/model/Student.java                   |  34 [32m++[m[31m-[m
+ src/ulrecords/model/UserAccount.java               |  33 [32m++[m[31m-[m
+ src/ulrecords/model/UserRole.java                  |  19 [32m+[m[31m-[m
+ src/ulrecords/repository/ModuleCsvRepository.java  |  79 [32m++++++[m[31m-[m
+ .../repository/ProgrammeCsvRepository.java         |  83 [32m+++++++[m[31m-[m
+ src/ulrecords/repository/StudentCsvRepository.java |  69 [32m+++++[m[31m-[m
+ .../repository/UserAccountCsvRepository.java       |  54 [32m+++[m[31m--[m
+ src/ulrecords/service/AuthenticationService.java   |  60 [32m+++++[m[31m-[m
+ src/ulrecords/service/QcaCalculator.java           |   8 [32m+[m[31m-[m
+ 16 files changed, 880 insertions(+), 75 deletions(-)

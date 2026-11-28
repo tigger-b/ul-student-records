@@ -23,7 +23,7 @@ public class QcaCalculator {
          * @param the QCA, or 0 if there are no credits 
          */
         double totalPoints = 0;
-        double totalCredit = 0;
+        double totalCredits = 0;
         
         for (ModuleResult result : results) 
         {
@@ -50,14 +50,14 @@ public class QcaCalculator {
     {
         List<ModuleResult> semesterResults = new ArrayList<>();
         
-        for (ModuleResults result: resulst) {
+        for (ModuleResult result: results) {
             if (result.getSemester().equals(semester))
             {
-                semesterResults.add(results);
+                semesterResults.add(result);
             }
         }
         
-        return calcualteQcz(semesterResults);
+        return calculateQca(semesterResults);
     }
        
 }
