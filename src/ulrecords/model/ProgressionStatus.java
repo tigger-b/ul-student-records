@@ -1,6 +1,5 @@
 package ulrecords.model;
 
-
 /**
  * The possible progression decisions for a student after an exam board.
  *
@@ -22,6 +21,3 @@ public enum ProgressionStatus {
         return description;
     }
 }
-
-
-//Assumption 
