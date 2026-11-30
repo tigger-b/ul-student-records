@@ -1,5 +1,11 @@
 package ulrecords.model;
 
+/**
+ * Represents a university programme in the records system.
+ * @author Alex Daly
+ * @version 27 Nov 2026
+ */
+
 public class Programme {
  
     private String programmeName;

@@ -23,7 +23,7 @@ import ulrecords.repository.UserAccountCsvRepository;
  */
 
 
-/** Basic CSV-backed logins and account management for the coursework demo. */
+
 public class AuthenticationService {
     private final UserAccountCsvRepository repository;  // Used to load and save account information
     private final StudentManager students;              // Used to check existing student records

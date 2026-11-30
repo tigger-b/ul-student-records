@@ -9,7 +9,8 @@ package ulrecords.model;
 public enum ProgressionStatus {
     PROGRESS("Progress to next stage"),
     REPEAT_MODULES("Repeat failed modules"),
-    REPEAT_YEAR("Repeat the year");
+    REPEAT_YEAR("Repeat the year"),
+    INSUFFICIENT_RESULTS("Insufficient results - decision deferred");
 
     private final String description;
 

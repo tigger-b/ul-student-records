@@ -8,6 +8,12 @@ import java.util.ArrayList;
 import java.util.List;
 import ulrecords.model.CourseModule;
 
+/**
+ * Represents a course module in the university records system.
+ * @author Alex Daly
+ * @version 27 Nov 2026
+ */
+
 public class ModuleCsvRepository {
 
     private static final String HEADER =

@@ -1,17 +1,33 @@
 package ulrecords.cli;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
+import ulrecords.manager.AcademicLinks;
 import ulrecords.manager.ModuleManager;
 import ulrecords.manager.ProgrammeManager;
+import ulrecords.manager.RegistrationManager;
+import ulrecords.manager.ResultManager;
 import ulrecords.manager.StudentManager;
+import ulrecords.model.BoardDecision;
 import ulrecords.model.CourseModule;
+import ulrecords.model.FacultyModule;
+import ulrecords.model.Grade;
+import ulrecords.model.ModuleResult;
 import ulrecords.model.Programme;
+import ulrecords.model.ProgrammeModule;
+import ulrecords.model.Registration;
 import ulrecords.model.Student;
 import ulrecords.model.UserAccount;
 import ulrecords.model.UserRole;
+import ulrecords.repository.CsvTable;
+import ulrecords.service.AcademicReviewService;
 import ulrecords.service.AuthenticationService;
+import ulrecords.service.QcaCalculator;
+import ulrecords.service.TranscriptService;
 
 /**
  * Handles user interaction through the command-line interface.
@@ -20,11 +36,18 @@ import ulrecords.service.AuthenticationService;
  * @author Robert McGarvey
  * @version 28 Nov 2026 
  */
+
 public class ConsoleApp {
     private final StudentManager students; // Student record management
     private final AuthenticationService accounts; // Account management and user permissions
     private final ProgrammeManager programmeManager; // Programme management
     private final ModuleManager moduleManager; // Module management
+    private final RegistrationManager registrations; // Student registrations
+    private final AcademicLinks links; // Curriculum and faculty assignments
+    private final ResultManager results; // Student module results
+    private final TranscriptService transcripts; // Transcript generation
+    private final AcademicReviewService reviews; // Progression and exam boards
+    private final QcaCalculator qca; // QCA calculations
     private final Scanner scanner; // Used to read console input
 
     /**
@@ -34,14 +57,29 @@ public class ConsoleApp {
      * @param accounts authentication service
      * @param programmeManager programme manager
      * @param moduleManager module manager
+     * @param registrations student registrations
+     * @param links programme and faculty module links
+     * @param results stored module results
+     * @param transcripts transcript service
+     * @param reviews progression and board reviews
+     * @param qca QCA calculator
      * @param scanner scanner used for user input
      */
     public ConsoleApp(StudentManager students, AuthenticationService accounts,
-                      ProgrammeManager programmeManager, ModuleManager moduleManager, Scanner scanner) {
+                      ProgrammeManager programmeManager, ModuleManager moduleManager,
+                      RegistrationManager registrations, AcademicLinks links, ResultManager results,
+                      TranscriptService transcripts, AcademicReviewService reviews, QcaCalculator qca,
+                      Scanner scanner) {
         this.students = students;
         this.accounts = accounts;
         this.programmeManager = programmeManager;
         this.moduleManager = moduleManager;
+        this.registrations = registrations;
+        this.links = links;
+        this.results = results;
+        this.transcripts = transcripts;
+        this.reviews = reviews;
+        this.qca = qca;
         this.scanner = scanner;
     }
 
@@ -78,7 +116,7 @@ public class ConsoleApp {
 
     /**
      * Displays the administrator menu, providing access to
-     * student, account, programme and module management.
+     * student, account, programme, module and registration management.
      * @param user currently logged-in administrator
      */
     private void adminMenu(UserAccount user) {
@@ -86,7 +124,10 @@ public class ConsoleApp {
             System.out.println("\nADMIN | 1 View students  2 Add student  3 List accounts");
             System.out.println("        4 Add account    5 Reset password");
             System.out.println("        6 View programmes  7 Add programme");
-            System.out.println("        8 View modules     9 Add module  0 Logout");
+            System.out.println("        8 View modules     9 Add module");
+            System.out.println("        10 Register student   11 View registrations");
+            System.out.println("        12 Link module to programme   13 Assign faculty to module");
+            System.out.println("        14 View curriculum   15 View faculty assignments   0 Logout");
             switch (ask("Choice: ")) {
                 case "1" -> listStudents();
                 case "2" -> addStudent();
@@ -97,6 +138,12 @@ public class ConsoleApp {
                 case "7" -> addProgramme();
                 case "8" -> listModules();
                 case "9" -> addModule();
+                case "10" -> registerStudent();
+                case "11" -> listRegistrations();
+                case "12" -> linkModule();
+                case "13" -> assignFaculty(user);
+                case "14" -> listCurriculum();
+                case "15" -> listFacultyAssignments(null);
                 case "0" -> { return; }
                 default -> System.out.println("Invalid choice.");
             }
@@ -105,15 +152,19 @@ public class ConsoleApp {
 
     /**
      * Displays the student menu, allowing students to view
-     * their own record and change their password.
+     * their own record, transcript and board reviews, and change their password.
      * @param user currently logged-in student
      */
     private void studentMenu(UserAccount user) {
         while (true) {
-            System.out.println("\nSTUDENT | 1 My record  2 Change password  0 Logout");
+            System.out.println("\nSTUDENT | 1 My record  2 Change password  3 My transcript");
+            System.out.println("          4 My progression status  5 My board reviews  0 Logout");
             switch (ask("Choice: ")) {
                 case "1" -> viewStudent(user, user.getStudentId());
                 case "2" -> changePassword(user, false);
+                case "3" -> viewTranscript(user, user.getStudentId());
+                case "4" -> viewProgression(user, user.getStudentId());
+                case "5" -> listBoardDecisions(user.getStudentId());
                 case "0" -> { return; }
                 default -> System.out.println("Invalid choice.");
             }
@@ -121,15 +172,33 @@ public class ConsoleApp {
     }
 
     /**
-     * Displays the menu for faculty and examination board users.
+     * Displays role-specific academic menus for faculty and examination board users.
      * @param user currently logged-in staff member
      */
     private void staffMenu(UserAccount user) {
         while (true) {
-            System.out.println("\n" + user.getRole() + " | 1 Find student  2 Change password  0 Logout");
+            System.out.println("\n" + user.getRole() + " | 1 Find student  2 Change password  3 View transcript");
+            if (user.getRole() == UserRole.FACULTY) {
+                System.out.println("        4 Submit result  5 Update result  6 My assigned modules  0 Logout");
+            } else {
+                System.out.println("        4 Hold exam board  5 Review saved decisions  6 Review progression/award  0 Logout");
+            }
             switch (ask("Choice: ")) {
                 case "1" -> viewStudent(user, ask("Student ID: "));
                 case "2" -> changePassword(user, false);
+                case "3" -> viewTranscript(user, ask("Student ID: "));
+                case "4" -> {
+                    if (user.getRole() == UserRole.FACULTY) recordResult(user, false);
+                    else holdBoard();
+                }
+                case "5" -> {
+                    if (user.getRole() == UserRole.FACULTY) recordResult(user, true);
+                    else listBoardDecisions(null);
+                }
+                case "6" -> {
+                    if (user.getRole() == UserRole.FACULTY) listFacultyAssignments(user.getUsername());
+                    else viewProgression(user, ask("Student ID: "));
+                }
                 case "0" -> { return; }
                 default -> System.out.println("Invalid choice.");
             }
@@ -280,39 +349,37 @@ public class ConsoleApp {
     private void addProgramme() {
         System.out.println("\n--- Add Programme ---");
 
-        System.out.print("Programme Name: ");
-        String name = scanner.nextLine().trim();
+        String name = ask("Programme Name: ");
 
-        System.out.print("Programme Code: ");
-        String code = scanner.nextLine().trim();
+        String code = ask("Programme Code: ");
 
-        System.out.print("Level: ");
-        String level = scanner.nextLine().trim();
+        String level = ask("Level: ");
 
-        System.out.print("Duration (years): ");
         int durationYears;
         try {
-            durationYears = Integer.parseInt(scanner.nextLine().trim());
+            durationYears = Integer.parseInt(ask("Duration (years): "));
         } catch (NumberFormatException e) {
             System.out.println("Invalid duration. Must be an integer.");
             return;
         }
 
-        System.out.print("Programme Type: ");
-        String type = scanner.nextLine().trim();
+        String type = ask("Programme Type (Taught/Research): ");
 
-        System.out.print("Department: ");
-        String department = scanner.nextLine().trim();
+        String department = ask("Department: ");
 
         Programme newProgramme = new Programme(code, name, level, durationYears, type, department);
 
         try {
+            for (String field : new String[] {code, name, level, type, department}) CsvTable.checkField(field);
+            if (durationYears <= 0) throw new IllegalArgumentException("Duration must be positive.");
+            if (!type.equalsIgnoreCase("Taught") && !type.equalsIgnoreCase("Research"))
+                throw new IllegalArgumentException("Programme type must be Taught or Research.");
             if (programmeManager.addProgramme(newProgramme)) {
                 System.out.println("Programme saved successfully.");
             } else {
                 System.out.println("Programme code already exists.");
             }
-        } catch (IOException e) {
+        } catch (IOException | IllegalArgumentException e) {
             System.out.println("Could not save programme: " + e.getMessage());
         }
     }
@@ -341,34 +408,182 @@ public class ConsoleApp {
     private void addModule() {
         System.out.println("\n--- Add Module ---");
 
-        System.out.print("Module Code: ");
-        String moduleCode = scanner.nextLine().trim();
+        String moduleCode = ask("Module Code: ");
 
-        System.out.print("Module Name: ");
-        String moduleName = scanner.nextLine().trim();
+        String moduleName = ask("Module Name: ");
 
-        System.out.print("Credits: ");
         int credits;
         try {
-            credits = Integer.parseInt(scanner.nextLine().trim());
+            credits = Integer.parseInt(ask("Credits: "));
         } catch (NumberFormatException e) {
             System.out.println("Invalid credits. Must be an integer.");
             return;
         }
 
-        System.out.print("Semester: ");
-        String semester = scanner.nextLine().trim();
+        String semester = ask("Semester: ");
 
         CourseModule newModule = new CourseModule(moduleCode, moduleName, credits, semester);
 
         try {
+            for (String field : new String[] {moduleCode, moduleName, semester}) CsvTable.checkField(field);
+            if (credits <= 0) throw new IllegalArgumentException("Credits must be positive.");
             if (moduleManager.addModule(newModule)) {
                 System.out.println("Module saved successfully.");
             } else {
                 System.out.println("Module code already exists.");
             }
-        } catch (IOException e) {
+        } catch (IOException | IllegalArgumentException e) {
             System.out.println("Could not save module: " + e.getMessage());
+        }
+    }
+
+    /** Registers a student for one academic year and stage. */
+    private void registerStudent() {
+        try {
+            String id = ask("Student ID: ");
+            String programme = ask("Programme code: ");
+            int year = Integer.parseInt(ask("Academic starting year (e.g. 2026): "));
+            int stage = Integer.parseInt(ask("Year of study: "));
+            registrations.register(id, programme, year, stage);
+            System.out.println("Registration saved.");
+        } catch (IOException | IllegalArgumentException e) {
+            System.out.println("Could not register: " + e.getMessage());
+        }
+    }
+
+    /** Displays all yearly registrations. */
+    private void listRegistrations() {
+        for (Registration r : registrations.getRegistrations()) {
+            System.out.println(r.getStudentId() + " | " + r.getProgrammeCode() + " | "
+                    + r.getAcademicYear() + " | Year " + r.getYearOfStudy());
+        }
+    }
+
+    /** Adds an expected module to a programme stage. */
+    private void linkModule() {
+        try {
+            String programme = ask("Programme code: ");
+            String module = ask("Module code: ");
+            int stage = Integer.parseInt(ask("Year of study: "));
+            String semester = ask("Semester (AUT/SPR): ").toUpperCase(java.util.Locale.ROOT);
+            links.addModule(programme, module, stage, semester);
+            System.out.println("Module linked.");
+        } catch (IOException | IllegalArgumentException e) {
+            System.out.println("Could not link module: " + e.getMessage());
+        }
+    }
+
+    /** Displays the configured curriculum. */
+    private void listCurriculum() {
+        for (ProgrammeModule link : links.getCurriculum()) {
+            System.out.println(link.getProgrammeCode() + " | " + link.getModuleCode() + " | Year "
+                    + link.getYearOfStudy() + " | " + link.getSemester());
+        }
+    }
+
+    /** Assigns a module to an existing faculty account. */
+    private void assignFaculty(UserAccount admin) {
+        try {
+            String username = ask("Faculty username: ");
+            String module = ask("Module code: ");
+            links.assignFaculty(admin, accounts, username, module);
+            System.out.println("Faculty assigned.");
+        } catch (IOException | IllegalArgumentException e) {
+            System.out.println("Could not assign faculty: " + e.getMessage());
+        }
+    }
+
+    /** Lists faculty assignments, optionally restricted to one username. */
+    private void listFacultyAssignments(String username) {
+        // Display all assignments for administrators or only the selected faculty member
+        for (FacultyModule link : links.getFacultyAssignments()) {
+            if (username == null || username.equalsIgnoreCase(link.getUsername())) {
+                System.out.println(link.getUsername() + " | " + link.getModuleCode());
+            }
+        }
+    }
+
+    /** Collects a grade and lets the result manager validate and save it. */
+    private void recordResult(UserAccount user, boolean update) {
+        try {
+            String id = ask("Student ID: ");
+            String module = ask("Module code: ");
+            String semester = ask("Semester (YYYY-AUT/YYYY-SPR): ").toUpperCase(java.util.Locale.ROOT);
+            // Convert the entered grade into a Grade enum
+            Grade grade = Grade.valueOf(ask("Grade (A1, A2, B1, B2, B3, C1, C2, C3, D1, F, NG): ")
+                    .toUpperCase(java.util.Locale.ROOT));
+            results.recordResult(user, id, module, semester, grade, update);
+            System.out.println("Result saved.");
+        } catch (IOException | IllegalArgumentException e) {
+            System.out.println("Could not save result: " + e.getMessage());
+        }
+    }
+
+    /** Displays only the requested student's results if permitted. */
+    private void viewTranscript(UserAccount user, String id) {
+        // Prevent students from accessing another student's transcript
+        if (!accounts.canViewStudent(user, id)) { System.out.println("Access denied."); return; }
+        Student student = students.findStudent(id);
+        if (student == null) { System.out.println("Student not found."); return; }
+        List<ModuleResult> studentResults = results.getResultsForStudent(id);
+        if (studentResults.isEmpty()) { System.out.println("No results recorded."); return; }
+        // Sort results by semester before displaying the transcript
+        studentResults.sort(Comparator.comparing(ModuleResult::getSemester));
+        transcripts.printTranscript(student, studentResults);
+        // Display annual QCA once for each academic year
+        List<Integer> years = new ArrayList<>();
+        for (ModuleResult result : studentResults) {
+            int year = Integer.parseInt(result.getSemester().substring(0, 4));
+            if (!years.contains(year)) {
+                years.add(year);
+                System.out.printf("Academic year %d/%d QCA: %.2f%n", year, year + 1,
+                        reviews.calculateYearQca(studentResults, year));
+            }
+        }
+        // Show cumulative QCA separately for each programme attended.
+        for (Registration registration : registrations.getRegistrations()) {
+            if (registration.getStudentId().equals(id)) {
+                System.out.printf("Programme %s through %d QCA: %.2f%n", registration.getProgrammeCode(),
+                        registration.getAcademicYear(), qca.calculateQca(reviews.programmeResults(registration)));
+            }
+        }
+    }
+
+    /** Displays the current calculated progression and award eligibility. */
+    private void viewProgression(UserAccount user, String id) {
+        if (!accounts.canViewStudent(user, id)) { System.out.println("Access denied."); return; }
+        try {
+            int year = Integer.parseInt(ask("Academic starting year: "));
+            Registration registration = registrations.findRegistration(id, year);
+            if (registration == null) { System.out.println("Registration not found."); return; }
+            System.out.println("Current progression: " + reviews.status(registration).getDescription());
+            System.out.printf("Programme QCA: %.2f%n", qca.calculateQca(reviews.programmeResults(registration)));
+            System.out.println("Award classification: " + reviews.award(registration));
+        } catch (IllegalArgumentException e) {
+            System.out.println("Invalid year: " + e.getMessage());
+        }
+    }
+
+    /** Runs the board for the chosen programme and academic year. */
+    private void holdBoard() {
+        try {
+            String programme = ask("Programme code: ");
+            int year = Integer.parseInt(ask("Academic starting year: "));
+            reviews.holdBoard(programme, year);
+        } catch (IOException | IllegalArgumentException e) {
+            System.out.println("Could not hold board: " + e.getMessage());
+        }
+    }
+
+    /** Shows the saved board snapshot, not a live recalculation. */
+    private void listBoardDecisions(String studentId) {
+        // Display the saved board decisions rather than recalculating progression
+        List<BoardDecision> decisions = reviews.getDecisions(studentId);
+        if (decisions.isEmpty()) System.out.println("No board reviews saved.");
+        for (BoardDecision decision : decisions) {
+            System.out.printf("%s | %s | %d | QCA %.2f | %s | Award: %s%n",
+                    decision.getStudentId(), decision.getProgrammeCode(), decision.getAcademicYear(),
+                    decision.getQca(), decision.getStatus().getDescription(), decision.getAward());
         }
     }
 

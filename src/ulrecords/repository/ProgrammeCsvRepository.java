@@ -8,6 +8,12 @@ import java.util.ArrayList;
 import java.util.List;
 import ulrecords.model.Programme;
 
+/**
+ * Represents a university programme in the records system.
+ * @author Alex Daly
+ * @version 27 Nov 2026
+ */
+
 public class ProgrammeCsvRepository {
 
     private static final String HEADER =

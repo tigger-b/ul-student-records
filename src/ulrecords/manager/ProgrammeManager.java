@@ -1,11 +1,17 @@
 package ulrecords.manager;
 
-import ulrecords.model.Programme;
-import ulrecords.repository.ProgrammeCsvRepository;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import ulrecords.model.Programme;
+import ulrecords.repository.ProgrammeCsvRepository;
+
+/**
+ * 
+ * Manages the operations related to university programmes, including loading, adding, and searching for programmes.
+ * @author Alex Daly
+ * @version 27 Nov 2026
+ */
 
 public class ProgrammeManager {
 

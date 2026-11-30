@@ -12,13 +12,24 @@ import ulrecords.repository.ProgrammeCsvRepository;
 import ulrecords.repository.StudentCsvRepository;
 import ulrecords.repository.UserAccountCsvRepository;
 import ulrecords.service.AuthenticationService;
+import ulrecords.manager.RegistrationManager;
+import ulrecords.manager.ResultManager;
+import ulrecords.manager.AcademicLinks;
+import ulrecords.repository.RegistrationCsvRepository;
+import ulrecords.repository.ResultCsvRepository;
+import ulrecords.repository.ProgrammeModuleCsvRepository;
+import ulrecords.repository.FacultyModuleCsvRepository;
+import ulrecords.repository.BoardDecisionCsvRepository;
+import ulrecords.service.QcaCalculator;
+import ulrecords.service.TranscriptService;
+import ulrecords.service.AcademicReviewService;
 
 /**
  * Keeps everything together
  * Initialises the required managers and repositories
  * before starting the command-line application.
  * @author Robert McGarvey
- * @version 25 Nov 2026 
+ * @version 29 Nov 2026 
  */
 
 public class Main {
@@ -46,11 +57,27 @@ public class Main {
             ModuleManager modules = new ModuleManager(
                     new ModuleCsvRepository(Path.of("data", "modules.csv")));
 
+            // Initialise student programme registrations
+            RegistrationManager registrations = new RegistrationManager(
+                    new RegistrationCsvRepository(Path.of("data", "registrations.csv")), students, programmes);
+            // Initialise programme module links and faculty assignments
+            AcademicLinks links = new AcademicLinks(
+                    new ProgrammeModuleCsvRepository(Path.of("data", "programme_modules.csv")),
+                    new FacultyModuleCsvRepository(Path.of("data", "faculty_modules.csv")), programmes, modules);
+            // Load module results after registrations and curriculum have been loaded
+            ResultManager results = new ResultManager(
+                    new ResultCsvRepository(Path.of("data", "results.csv")), registrations, modules, links);
+            // Initialise the academic calculation and review services
+            QcaCalculator qca = new QcaCalculator();
+            TranscriptService transcripts = new TranscriptService(qca);
+            AcademicReviewService reviews = new AcademicReviewService(students, programmes, registrations,
+                    links, results, qca, new BoardDecisionCsvRepository(Path.of("data", "board_decisions.csv")));
+
             // Start the console application and close the scanner on exit        
             try (Scanner scanner = new Scanner(System.in)) {
-                new ConsoleApp(students, accounts, programmes, modules, scanner).run();
+                new ConsoleApp(students, accounts, programmes, modules, registrations, links, results, transcripts, reviews, qca, scanner).run();
             }
-        } catch (IOException e) {
+        } catch (IOException | IllegalArgumentException e) {
             // Handle errors when accessing CSV files
             System.out.println("Could not read or save CSV data: " + e.getMessage());
         }

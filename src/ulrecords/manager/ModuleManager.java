@@ -1,11 +1,16 @@
 package ulrecords.manager;
 
-import ulrecords.model.CourseModule;
-import ulrecords.repository.ModuleCsvRepository;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import ulrecords.model.CourseModule;
+import ulrecords.repository.ModuleCsvRepository;
+
+/**
+ *  Manages the operations related to course modules, including loading, adding, and searching for modules.
+ * @author Alex Daly
+ * @version 27 Nov 2026
+ */
 
 public class ModuleManager {
 
