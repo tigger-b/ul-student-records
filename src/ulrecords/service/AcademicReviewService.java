@@ -218,7 +218,8 @@ public class AcademicReviewService {
             }
             updated.add(new BoardDecision(registration.getStudentId(), programme.getProgrammeCode(), academicYear,
                     qca.calculateQca(selected), status,
-                    status == ProgressionStatus.PROGRESS ? award(registration) : "Not eligible"));
+                    status == ProgressionStatus.PROGRESS 
+                        ? award(registration).replace(",", "") : "Not eligible"));
         }
         if (count == 0) { System.out.println("No registrations for this programme and year."); return; }
         // Reuse the original board report for students with all required results.

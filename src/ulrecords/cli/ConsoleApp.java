@@ -353,7 +353,7 @@ public class ConsoleApp {
 
         String code = ask("Programme Code: ");
 
-        String level = ask("Level: ");
+        String level = ask("Level (Undergraduate/Postgraduate): ");
 
         int durationYears;
         try {
@@ -420,7 +420,7 @@ public class ConsoleApp {
             return;
         }
 
-        String semester = ask("Semester: ");
+        String semester = ask("Semester (Semester 1/Semester 2): ");
 
         CourseModule newModule = new CourseModule(moduleCode, moduleName, credits, semester);
 
