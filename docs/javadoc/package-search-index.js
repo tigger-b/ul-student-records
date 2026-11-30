@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"ulrecords"},{"l":"ulrecords.cli"},{"l":"ulrecords.manager"},{"l":"ulrecords.model"},{"l":"ulrecords.repository"},{"l":"ulrecords.service"}];updateSearchResults();
